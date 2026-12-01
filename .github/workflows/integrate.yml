@@ -28,3 +28,8 @@ jobs:
     steps:
       - uses: holepunchto/actions/node-base@v1
       - run: npm test
+  security:
+    runs-on: ubuntu-latest
+    name: Security
+    steps:
+      - uses: holepunchto/actions/security-base@v1
