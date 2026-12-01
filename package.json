@@ -38,12 +38,12 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/mafintosh/kademlia-routing-table.git"
+    "url": "https://github.com/holepunchto/kademlia-routing-table.git"
   },
   "author": "Mathias Buus (@mafintosh)",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/mafintosh/kademlia-routing-table/issues"
+    "url": "https://github.com/holepunchto/kademlia-routing-table/issues"
   },
-  "homepage": "https://github.com/mafintosh/kademlia-routing-table"
+  "homepage": "https://github.com/holepunchto/kademlia-routing-table"
 }
