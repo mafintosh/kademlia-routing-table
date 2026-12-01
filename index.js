@@ -10,6 +10,7 @@ module.exports = class RoutingTable extends EventEmitter {
     this.k = opts.k || 20
     this.size = 0
     this.rows = new Array(id.length * 8)
+    this._top = -1 // highest row index in use, so closest() can skip the empty tail
   }
 
   add (node) {
@@ -19,6 +20,7 @@ module.exports = class RoutingTable extends EventEmitter {
 
     if (!row) {
       row = this.rows[i] = new Row(this, i)
+      if (i > this._top) this._top = i
       this.emit('row', row)
     }
 
@@ -75,13 +77,13 @@ module.exports = class RoutingTable extends EventEmitter {
     // the rows where id matches going down from the top (all farther).
 
     // rows where id differs from this.id, closest first
-    for (let i = d; i < this.rows.length && result.length < k; i++) {
+    for (let i = d; i <= this._top && result.length < k; i++) {
       const row = this.rows[i]
       if (row && bitDiffers(id, this.id, i)) this._pushNodes(row, id, k, result)
     }
 
     // rows where id matches this.id, closest first
-    for (let i = this.rows.length - 1; i >= 0 && result.length < k; i--) {
+    for (let i = this._top; i >= 0 && result.length < k; i--) {
       const row = this.rows[i]
       if (row && !bitDiffers(id, this.id, i)) this._pushNodes(row, id, k, result)
     }
@@ -90,15 +92,28 @@ module.exports = class RoutingTable extends EventEmitter {
   }
 
   _pushNodes (row, id, k, result) {
-    const missing = k - result.length
-    let nodes = row.nodes
+    const nodes = row.nodes
+    const start = result.length
 
-    // rows are sorted by id, not by distance to id, so pick the closest ones when only some fit
-    if (missing < nodes.length) {
-      nodes = nodes.slice().sort((a, b) => compareDistance(a.id, b.id, id, row.byteOffset))
+    if (k - start >= nodes.length) {
+      for (let j = 0; j < nodes.length; j++) result.push(nodes[j])
+      return
     }
 
-    for (let j = 0; j < Math.min(missing, nodes.length); j++) result.push(nodes[j])
+    // only some fit, and rows are sorted by id, not by distance to id, so insertion sort
+    // the row into the tail of the result, dropping whatever falls off the end
+    const offset = row.byteOffset
+
+    for (let n = 0; n < nodes.length; n++) {
+      const node = nodes[n]
+      let j = result.length
+
+      if (j < k) result.push(node)
+      else if (compareDistance(node.id, result[--j].id, id, offset) >= 0) continue
+
+      for (; j > start && compareDistance(node.id, result[j - 1].id, id, offset) < 0; j--) result[j] = result[j - 1]
+      result[j] = node
+    }
   }
 
   toArray () {
