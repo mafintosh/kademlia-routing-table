@@ -24,7 +24,7 @@
   "scripts": {
     "format": "prettier --write .",
     "lint": "prettier --check . && lunte",
-    "test": "brittle-node test/all.js"
+    "test": "brittle-node test.js"
   },
   "keywords": [
     "kademlia",
