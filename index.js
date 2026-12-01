@@ -1,7 +1,7 @@
 const { EventEmitter } = require('events')
 
 module.exports = class RoutingTable extends EventEmitter {
-  constructor (id, opts) {
+  constructor(id, opts) {
     if (!opts) opts = {}
 
     super()
@@ -13,7 +13,7 @@ module.exports = class RoutingTable extends EventEmitter {
     this._top = -1 // highest row index in use, so closest() can skip the empty tail
   }
 
-  add (node) {
+  add(node) {
     const i = this._diff(node.id)
 
     let row = this.rows[i]
@@ -27,25 +27,25 @@ module.exports = class RoutingTable extends EventEmitter {
     return row.add(node)
   }
 
-  remove (id) {
+  remove(id) {
     const i = this._diff(id)
     const row = this.rows[i]
     if (!row) return false
     return row.remove(id)
   }
 
-  get (id) {
+  get(id) {
     const i = this._diff(id)
     const row = this.rows[i]
     if (!row) return null
     return row.get(id)
   }
 
-  has (id) {
+  has(id) {
     return this.get(id) !== null
   }
 
-  random () {
+  random() {
     let n = (Math.random() * this.size) | 0
 
     for (let i = 0; i < this.rows.length; i++) {
@@ -58,7 +58,7 @@ module.exports = class RoutingTable extends EventEmitter {
     return null
   }
 
-  closest (id, k) {
+  closest(id, k) {
     if (!k) k = this.k
 
     const result = []
@@ -85,7 +85,7 @@ module.exports = class RoutingTable extends EventEmitter {
     return result
   }
 
-  _pushNodes (row, id, k, result) {
+  _pushNodes(row, id, k, result) {
     const nodes = row.nodes
     const start = result.length
 
@@ -105,16 +105,19 @@ module.exports = class RoutingTable extends EventEmitter {
       if (j < k) result.push(node)
       else if (compareDistance(node.id, result[--j].id, id, offset) >= 0) continue
 
-      for (; j > start && compareDistance(node.id, result[j - 1].id, id, offset) < 0; j--) result[j] = result[j - 1]
+      for (; j > start && compareDistance(node.id, result[j - 1].id, id, offset) < 0; j--) {
+        result[j] = result[j - 1]
+      }
+
       result[j] = node
     }
   }
 
-  toArray () {
+  toArray() {
     return this.closest(this.id, Infinity)
   }
 
-  _diff (id) {
+  _diff(id) {
     for (let i = 0; i < id.length; i++) {
       const a = id[i]
       const b = this.id[i]
@@ -127,7 +130,7 @@ module.exports = class RoutingTable extends EventEmitter {
 }
 
 class Row extends EventEmitter {
-  constructor (table, index) {
+  constructor(table, index) {
     super()
 
     this.data = null // can be used be upstream for whatevs
@@ -137,7 +140,7 @@ class Row extends EventEmitter {
     this.nodes = []
   }
 
-  add (node) {
+  add(node) {
     const id = node.id
 
     let l = 0
@@ -166,7 +169,7 @@ class Row extends EventEmitter {
     return true
   }
 
-  remove (id) {
+  remove(id) {
     let l = 0
     let r = this.nodes.length - 1
 
@@ -187,7 +190,7 @@ class Row extends EventEmitter {
     return false
   }
 
-  get (id) {
+  get(id) {
     let l = 0
     let r = this.nodes.length - 1
 
@@ -204,14 +207,14 @@ class Row extends EventEmitter {
     return null
   }
 
-  insert (i, node) {
+  insert(i, node) {
     this.nodes.push(node) // push node or null or whatevs, just trying to not be polymorphic
     for (let j = this.nodes.length - 1; j > i; j--) this.nodes[j] = this.nodes[j - 1]
     this.nodes[i] = node
     this.emit('add', node)
   }
 
-  splice (i) {
+  splice(i) {
     const node = this.nodes[i]
     for (; i < this.nodes.length - 1; i++) this.nodes[i] = this.nodes[i + 1]
     this.nodes.pop()
@@ -219,7 +222,7 @@ class Row extends EventEmitter {
   }
 
   // very likely they diverge after a couple of bytes so a simple impl, like this is prop fastest vs Buffer.compare
-  compare (a, b) {
+  compare(a, b) {
     for (let i = this.byteOffset; i < a.length; i++) {
       const ai = a[i]
       const bi = b[i]
@@ -230,13 +233,13 @@ class Row extends EventEmitter {
   }
 }
 
-function bitDiffers (a, b, i) {
+function bitDiffers(a, b, i) {
   const j = i >> 3
   return ((a[j] ^ b[j]) & (0x80 >> (i & 7))) !== 0
 }
 
 // nodes in the same row share their first `offset` bytes, so those bytes can't decide the order
-function compareDistance (a, b, target, offset) {
+function compareDistance(a, b, target, offset) {
   for (let i = offset; i < a.length; i++) {
     const ai = a[i] ^ target[i]
     const bi = b[i] ^ target[i]

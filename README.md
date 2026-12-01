@@ -13,7 +13,7 @@ I recommend reading the [Kademlia DHT paper](https://pdos.csail.mit.edu/~petar/p
 
 ## Usage
 
-``` js
+```js
 const RoutingTable = require('kademlia-routing-table')
 const { randomBytes } = require('crypto')
 
@@ -37,7 +37,7 @@ table.on('row', function (row) {
 
 // Add a node to the routing table
 table.add({
-  id: randomBytes(32), // this field is required
+  id: randomBytes(32) // this field is required
   // populate with any other data you want to store
 })
 
@@ -53,7 +53,7 @@ Create a new routing table.
 
 `id` should be a Buffer that is uniformly distributed. `options` include:
 
-``` js
+```js
 {
   k: 20 // The max row size
 }
