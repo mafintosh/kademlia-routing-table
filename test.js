@@ -111,12 +111,12 @@ test('remove event emits the removed node', function (t) {
   t.is(table.rows[0].nodes.length, 0)
 })
 
-function id () {
+function id() {
   return randomBytes(32)
 }
 
 // a random id that shares exactly `bits` leading bits with `other`
-function idsharing (other, bits) {
+function idsharing(other, bits) {
   const result = id()
 
   for (let i = 0; i <= bits; i++) {
@@ -129,7 +129,7 @@ function idsharing (other, bits) {
   return result
 }
 
-function bydistance (nodes, target) {
+function bydistance(nodes, target) {
   return nodes.slice().sort(function (a, b) {
     for (let i = 0; i < target.length; i++) {
       const ai = a.id[i] ^ target[i]
@@ -140,7 +140,7 @@ function bydistance (nodes, target) {
   })
 }
 
-function samenodes (a, b) {
+function samenodes(a, b) {
   return a.length === b.length && a.every((node, i) => node === b[i])
 }
 
@@ -159,7 +159,9 @@ test('closest returns the k nodes nearest by xor distance', function (t) {
       const actual = bydistance(table.closest(target, k), target)
 
       if (!samenodes(actual, expected)) {
-        t.fail('closest(' + target.toString('hex') + ', ' + k + ') did not return the nearest nodes')
+        t.fail(
+          'closest(' + target.toString('hex') + ', ' + k + ') did not return the nearest nodes'
+        )
         return
       }
     }

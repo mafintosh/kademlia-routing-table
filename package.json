@@ -16,11 +16,15 @@
     "bare-events": "^2.2.0"
   },
   "devDependencies": {
-    "brittle": "^3.3.2",
-    "standard": "^17.1.0"
+    "brittle": "^4.6.1",
+    "lunte": "^1.8.6",
+    "prettier": "^3.10.1",
+    "prettier-config-holepunch": "^2.0.0"
   },
   "scripts": {
-    "test": "standard && brittle test.js"
+    "format": "prettier --write .",
+    "lint": "prettier --check . && lunte",
+    "test": "brittle-node test/all.js"
   },
   "keywords": [
     "kademlia",
